@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Validación de Turnos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <h2>Turnos App</h2>
+        </div>
+
+        <nav>
+            <ul id="menuNavegacion">
+                <li data-vista="dashboard" class="active" onclick="cambiarVista('dashboard')">Dashboard</li>
+                <li data-vista="horarios" onclick="cambiarVista('horarios')">Tipos de Horarios</li>
+                <li data-vista="empleados" onclick="cambiarVista('empleados')">Empleados</li>
+                <li data-vista="asignaciones" onclick="cambiarVista('asignaciones')">Asignación Mensual</li>
+                <li data-vista="turnos" onclick="cambiarVista('turnos')">Turnos Registrados</li>
+                <li data-vista="cruces" onclick="cambiarVista('cruces')">Cruce de Turnos</li>
+                <li data-vista="reportes" onclick="cambiarVista('reportes')">Reportes</li>
+                <li data-vista="configuracion" onclick="cambiarVista('configuracion')">Configuración</li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- CONTENIDO -->
+    <main class="main-content">
+
+        <header class="page-header">
+            <h1 id="tituloPagina">Dashboard</h1>
+        </header>
+
+        <!-- VISTA DASHBOARD -->
+        <div id="vistaDashboard">
+            <section class="welcome-card">
+                <h2>Sistema de Validación de Turnos</h2>
+                <p>
+                    Resumen general del sistema. Haz clic en una tarjeta para desplegar su detalle aquí mismo.
+                </p>
+            </section>
+
+            <section class="cards-grid">
+                <div class="card clickable" onclick="abrirDetalleTarjeta('horarios')">
+                    <h3>Tipos de Horarios</h3>
+                    <div class="card-value" id="totalHorarios">0</div>
+                    <span class="card-label">Clic para ver detalle</span>
+                </div>
+
+                <div class="card clickable" onclick="abrirDetalleTarjeta('empleados')">
+                    <h3>Empleados</h3>
+                    <div class="card-value" id="totalEmpleados">0</div>
+                    <span class="card-label">Clic para ver detalle</span>
+                </div>
+
+                <div class="card clickable" onclick="abrirDetalleTarjeta('asignaciones')">
+                    <h3>Asignaciones del Mes</h3>
+                    <div class="card-value" id="totalAsignaciones">0</div>
+                    <span class="card-label">Clic para ver detalle</span>
+                </div>
+
+                <div class="card">
+                    <h3>Cruces Realizados</h3>
+                    <div class="card-value" id="totalCruces">0</div>
+                    <span class="card-label">Procesados</span>
+                </div>
+            </section>
+
+            <!-- PANEL DESPLEGABLE DE TARJETA -->
+            <section id="panelDetalleTarjeta" class="section-container" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h2 id="tituloDetalleTarjeta">Detalle</h2>
+                        <p id="subtituloDetalleTarjeta" class="subtitle"></p>
+                    </div>
+                    <div class="header-buttons">
+                        <button type="button" class="btn-primary" id="btnIrModuloDetalle">
+                            Ir al módulo
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="cerrarDetalleTarjeta()">
+                            Cerrar detalle
+                        </button>
+                    </div>
+                </div>
+                <div id="contenidoDetalleTarjeta"></div>
+            </section>
+        </div>
+
+        <!-- SECCIÓN TIPOS DE HORARIOS -->
+        <section id="seccionHorarios" class="section-container" style="display:none;">
+            <div class="section-header">
+                <div>
+                    <h2>Tipos de Horarios</h2>
+                    <p class="subtitle">
+                        Catálogo maestro de horarios utilizados en las programaciones.
+                    </p>
+                </div>
+
+                <div class="header-buttons">
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        onclick="abrirModalHorario()">
+                        Nuevo Horario
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="abrirModalExcel()">
+                        Cargar Excel
+                    </button>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Clasificación</th>
+                        <th>Jornada</th>
+                        <th>Entrada</th>
+                        <th>Salida</th>
+                        <th>Almuerzo</th>
+                        <th>Horas</th>
+                        <th>Observación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaHorarios"></tbody>
+            </table>
+        </section>
+
+        <!-- SECCIÓN EMPLEADOS -->
+        <section id="seccionEmpleados" class="section-container" style="display:none;">
+            <div class="section-header">
+                <div>
+                    <h2>Gestión de Empleados</h2>
+                    <p class="subtitle">
+                        Catálogo de empleados. Un empleado puede tener múltiples horarios asignados a lo largo del mes.
+                    </p>
+                </div>
+
+                <div class="header-buttons">
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        onclick="abrirModalEmpleado()">
+                        Nuevo Empleado
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn-secondary"
+                        onclick="abrirModalEmpleadosExcel()">
+                        Cargar Excel Empleados
+                    </button>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cédula (C.C)</th>
+                        <th>Nombre Completo</th>
+                        <th>Cargo</th>
+                        <th>Área / Departamento</th>
+                        <th>Estado</th>
+                        <th>Horarios en el Mes</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaEmpleados"></tbody>
+            </table>
+        </section>
+
+        <!-- SECCIÓN ASIGNACIÓN MENSUAL -->
+        <section id="seccionAsignaciones" class="section-container" style="display:none;">
+            <div class="section-header">
+                <div>
+                    <h2>Asignación de Horarios en el Mes</h2>
+                    <p class="subtitle">
+                        Asigna uno o varios horarios por rango de fechas a cada empleado dentro del mes.
+                    </p>
+                </div>
+
+                <div class="header-buttons">
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        onclick="abrirModalAsignacion()">
+                        + Asignar Horario
+                    </button>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <div class="form-group" style="max-width:340px;">
+                    <label for="filtroEmpleadoAsignacion">Filtrar por Empleado</label>
+                    <select id="filtroEmpleadoAsignacion" onchange="renderizarTablaAsignaciones()">
+                        <option value="">Todos los empleados</option>
+                    </select>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cédula (C.C)</th>
+                        <th>Empleado</th>
+                        <th>Horario</th>
+                        <th>Desde</th>
+                        <th>Hasta</th>
+                        <th>Detalle</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaAsignaciones"></tbody>
+            </table>
+        </section>
+
+        <!-- SECCIONES FUTURAS (EN CONSTRUCCIÓN) -->
+        <section id="seccionProximamente" class="section-container" style="display:none;">
+            <div class="section-header">
+                <div>
+                    <h2 id="tituloProximamente">Módulo en preparación</h2>
+                    <p class="subtitle">
+                        Este módulo se habilitará en el siguiente paso del sistema.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<!-- MODAL NUEVO HORARIO -->
+<div id="modalHorario" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Nuevo Horario</h2>
+            <span
+                class="close"
+                onclick="cerrarModalHorario()">
+                &times;
+            </span>
+        </div>
+
+        <form id="formHorario">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="codigoHorario">Código Horario</label>
+                    <input
+                        type="text"
+                        id="codigoHorario"
+                        required
+                        maxlength="10"
+                        placeholder="Ej: C1">
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcionHorario">Descripción</label>
+                    <input
+                        type="text"
+                        id="descripcionHorario"
+                        placeholder="Ej: Consulta Externa">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="clasificacion">Clasificación</label>
+                    <select id="clasificacion" required>
+                        <option value="">Seleccione</option>
+                        <option value="Laboral">Laboral</option>
+                        <option value="Descanso">Descanso</option>
+                        <option value="Libre">Libre</option>
+                        <option value="Vacaciones">Vacaciones</option>
+                        <option value="Incapacidad">Incapacidad</option>
+                        <option value="Retirado">Retirado</option>
+                        <option value="Sin Turno">Sin Turno</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoJornada">Tipo Jornada</label>
+                    <select id="tipoJornada">
+                        <option value="">Seleccione</option>
+                        <option value="Diurno">Diurno</option>
+                        <option value="Nocturno">Nocturno</option>
+                        <option value="No Aplica">No Aplica</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="horaEntrada">Hora Entrada</label>
+                    <input
+                        type="time"
+                        id="horaEntrada">
+                </div>
+
+                <div class="form-group">
+                    <label for="horaSalida">Hora Salida</label>
+                    <input
+                        type="time"
+                        id="horaSalida">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="horaAlmuerzo">Hora Almuerzo</label>
+                    <input
+                        type="time"
+                        id="horaAlmuerzo">
+                </div>
+
+                <div class="form-group">
+                    <label for="cantidadHoras">Cantidad Horas</label>
+                    <input
+                        type="number"
+                        id="cantidadHoras"
+                        step="1">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="observacion">Observación</label>
+                <textarea
+                    id="observacion"
+                    rows="3"></textarea>
+            </div>
+
+            <div class="modal-buttons">
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    onclick="cerrarModalHorario()">
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn-primary">
+                    Guardar Horario
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL NUEVO / EDITAR EMPLEADO -->
+<div id="modalEmpleado" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="tituloModalEmpleado">Nuevo Empleado</h2>
+            <span
+                class="close"
+                onclick="cerrarModalEmpleado()">
+                &times;
+            </span>
+        </div>
+
+        <form id="formEmpleado">
+            <input type="hidden" id="idEmpleadoEdicion" value="">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cedulaEmpleado">Cédula (C.C)</label>
+                    <input
+                        type="text"
+                        id="cedulaEmpleado"
+                        required
+                        maxlength="20"
+                        placeholder="Ej: 1045678901">
+                </div>
+
+                <div class="form-group">
+                    <label for="nombreEmpleado">Nombre Completo</label>
+                    <input
+                        type="text"
+                        id="nombreEmpleado"
+                        required
+                        placeholder="Ej: Ana María Pérez Gómez">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="cargoEmpleado">Cargo</label>
+                    <input
+                        type="text"
+                        id="cargoEmpleado"
+                        required
+                        placeholder="Ej: Auxiliar Administrativo">
+                </div>
+
+                <div class="form-group">
+                    <label for="areaEmpleado">Área / Departamento</label>
+                    <input
+                        type="text"
+                        id="areaEmpleado"
+                        placeholder="Ej: Operaciones">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="estadoEmpleado">Estado</label>
+                    <select id="estadoEmpleado" required>
+                        <option value="Activo">Activo</option>
+                        <option value="Inactivo">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- BLOQUE DE HORARIOS ASIGNADOS EN EL MES (VISIBLE AL EDITAR) -->
+            <div id="bloqueHorariosEmpleadoEdicion" class="subpanel-edicion" style="display:none;">
+                <h3>Horarios asignados en el mes</h3>
+                <p class="subtitle" style="margin-bottom:14px;">
+                    Agrega o elimina tramos de horario para este empleado sin salir de esta ventana.
+                </p>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nuevoHorarioEmpleadoCodigo">Horario</label>
+                        <select id="nuevoHorarioEmpleadoCodigo">
+                            <option value="">Seleccione un horario</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevoHorarioEmpleadoDesde">Desde</label>
+                        <input type="date" id="nuevoHorarioEmpleadoDesde">
+                    </div>
+                    <div class="form-group">
+                        <label for="nuevoHorarioEmpleadoHasta">Hasta</label>
+                        <input type="date" id="nuevoHorarioEmpleadoHasta">
+                    </div>
+                </div>
+
+                <div class="form-row" style="align-items:flex-end;">
+                    <div class="form-group">
+                        <label for="nuevoHorarioEmpleadoDetalle">Detalle / Observación</label>
+                        <input type="text" id="nuevoHorarioEmpleadoDetalle" placeholder="Ej: Cubrimiento o rotación">
+                    </div>
+                    <div>
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            onclick="agregarHorarioDesdeModalEmpleado()">
+                            + Agregar tramo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="preview-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Horario</th>
+                                <th>Desde</th>
+                                <th>Hasta</th>
+                                <th>Detalle</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaHorariosEmpleadoEdicion"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    onclick="cerrarModalEmpleado()">
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn-primary">
+                    Guardar Empleado
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL ASIGNAR HORARIO A EMPLEADO -->
+<div id="modalAsignacion" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Asignar Horario por Rango de Fechas</h2>
+            <span
+                class="close"
+                onclick="cerrarModalAsignacion()">
+                &times;
+            </span>
+        </div>
+
+        <form id="formAsignacion">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="empleadoAsignacion">Empleado</label>
+                    <select id="empleadoAsignacion" required>
+                        <option value="">Seleccione un empleado</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="codigoHorarioAsignacion">Tipo de Horario</label>
+                    <select id="codigoHorarioAsignacion" required>
+                        <option value="">Seleccione un horario</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="fechaInicioAsignacion">Fecha Inicio</label>
+                    <input
+                        type="date"
+                        id="fechaInicioAsignacion"
+                        required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaFinAsignacion">Fecha Fin</label>
+                    <input
+                        type="date"
+                        id="fechaFinAsignacion"
+                        required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="detalleAsignacion">Detalle / Observación</label>
+                <input
+                    type="text"
+                    id="detalleAsignacion"
+                    placeholder="Ej: Rotación segunda quincena / Cubrimiento">
+            </div>
+
+            <div class="modal-buttons">
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    onclick="cerrarModalAsignacion()">
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn-primary">
+                    Guardar Asignación
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL CARGAR EMPLEADOS POR EXCEL -->
+<div id="modalEmpleadosExcel" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Cargue Masivo de Empleados (Excel)</h2>
+            <span
+                class="close"
+                onclick="cerrarModalEmpleadosExcel()">
+                &times;
+            </span>
+        </div>
+
+        <p class="subtitle" style="margin-bottom:12px;">
+            Columnas requeridas en el Excel: <code>cedula</code>, <code>nombre</code>, <code>cargo</code>
+            (opcionales: <code>area</code>, <code>estado</code>).
+        </p>
+
+        <div class="upload-box">
+            <input
+                type="file"
+                id="archivoEmpleadosExcel"
+                accept=".xlsx,.xls">
+        </div>
+
+        <div id="resumenEmpleadosExcel">
+            <p>Ningún archivo seleccionado.</p>
+        </div>
+
+        <div class="preview-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cédula (C.C)</th>
+                        <th>Nombre Completo</th>
+                        <th>Cargo</th>
+                        <th>Área</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="previewEmpleadosExcel"></tbody>
+            </table>
+        </div>
+
+        <div class="modal-buttons">
+            <button
+                type="button"
+                class="btn-secondary"
+                onclick="descargarPlantillaEmpleadosExcel()">
+                Descargar Plantilla Excel
+            </button>
+
+            <button
+                type="button"
+                class="btn-primary"
+                id="btnImportarEmpleadosExcel">
+                Importar Empleados
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL CARGAR EXCEL HORARIOS -->
+<div id="modalExcel" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Cargue Masivo de Horarios</h2>
+            <span
+                class="close"
+                onclick="cerrarModalExcel()">
+                &times;
+            </span>
+        </div>
+
+        <div class="upload-box">
+            <input
+                type="file"
+                id="archivoExcel"
+                accept=".xlsx,.xls">
+        </div>
+
+        <div id="resumenExcel">
+            <p>
+                Ningún archivo seleccionado.
+            </p>
+        </div>
+
+        <div class="preview-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Observación</th>
+                        <th>Clasificación / Jornada</th>
+                    </tr>
+                </thead>
+                <tbody id="previewExcel"></tbody>
+            </table>
+        </div>
+
+        <div class="modal-buttons">
+            <button
+                type="button"
+                class="btn-secondary"
+                onclick="descargarPlantillaExcel()">
+                Descargar Plantilla
+            </button>
+
+            <button
+                type="button"
+                class="btn-primary"
+                id="btnImportarExcel">
+                Importar
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
